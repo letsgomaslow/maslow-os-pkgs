@@ -37,6 +37,14 @@ with open(sys.argv[2], "w") as output:
     output.write("\n")
 PYMANIFEST
   install -m644 "$src"/helper/*.py "$pkgdir/usr/lib/maslow-hub/helper/"
+  # From 2.1.0 the copied Hands helper (hands.py, brains.py) reads its data
+  # tables from <helper>/../config (MODEL_CATALOG_PATH, GROQ_TABLE_PATH,
+  # PRICES_PATH, connectors.json), i.e. /usr/lib/maslow-hub/config. That is
+  # also the documented layout (docs/package-layout.md), so no Hub path change.
+  if compgen -G "$src/config/*.json" >/dev/null; then
+    install -d "$pkgdir/usr/lib/maslow-hub/config"
+    install -m644 "$src"/config/*.json "$pkgdir/usr/lib/maslow-hub/config/"
+  fi
   cp -a "$src/catalog" "$pkgdir/usr/share/maslow-hub/"
   if [[ -d $src/observability ]]; then
     cp -a "$src/observability" "$pkgdir/usr/share/maslow-hub/"
@@ -49,6 +57,15 @@ PYMANIFEST
     install -d "$pkgdir/usr/share/maslow-hub/voice/packages"
     install -m644 "$MASLOW_VOICE_BUNDLE/manifest.json" "$pkgdir/usr/share/maslow-hub/voice/manifest.json"
     install -m644 "$MASLOW_VOICE_BUNDLE/packages/"*.pkg.tar.zst "$pkgdir/usr/share/maslow-hub/voice/packages/"
+  fi
+  # The signed Hub payload may carry the reviewed optional Hands package, the
+  # same way as Voice: opaque root-owned data in /usr/share/maslow-hub/hands/
+  # (helper/hands_delivery.py BUNDLE) until the person chooses Install Hands.
+  if [[ -n ${MASLOW_HANDS_BUNDLE:-} ]]; then
+    python "$src/release/check-hands-bundle.py" "$MASLOW_HANDS_BUNDLE"
+    install -d "$pkgdir/usr/share/maslow-hub/hands/packages"
+    install -m644 "$MASLOW_HANDS_BUNDLE/manifest.json" "$pkgdir/usr/share/maslow-hub/hands/manifest.json"
+    install -m644 "$MASLOW_HANDS_BUNDLE/packages/"*.pkg.tar.zst "$pkgdir/usr/share/maslow-hub/hands/packages/"
   fi
   # Dedicated optional Free AI payload. Signature/trust and runtime recovery
   # authorization remain separate; a Hub update never installs these archives.

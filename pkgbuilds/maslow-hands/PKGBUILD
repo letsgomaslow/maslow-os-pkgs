@@ -1,0 +1,151 @@
+# Maintainer: Maslow AI
+pkgname=maslow-hands
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Maslow Hands: the on-screen assistant engine and its maslow.hands overlay (Experimental)'
+arch=('any')
+url='https://github.com/letsgomaslow/maslow-os'
+license=('MIT')
+# Hub's Hands delivery (helper/hands_delivery.py) checks every depend against
+# pacman -T before installing; keep them to packages the base image can carry.
+depends=('nodejs>=26' 'quickshell' 'hyprland' 'libsecret' 'wtype' 'grim' 'python'
+         'python-gobject' 'at-spi2-core' 'iproute2' 'systemd' 'pipewire-audio' 'espeak-ng')
+optdepends=('google-chrome: browser Hands can read and drive over CDP'
+            'chromium: alternative browser Hands can read and drive over CDP'
+            'ydotool: pointer and key input for desktop apps where wtype and the virtual pointer cannot reach')
+options=('!strip' '!debug')
+
+# Release builds use the exact reviewed maslow-os git archive, pinned below:
+#   git -C maslow-os archive --format=tar --prefix=maslow-os/ \
+#     -o maslow-os-5ed4f48e5.tar 5ed4f48e562a59f8865976fb013680ba1189aed1
+# ("Add Maslow Hands engine, packaged unit and maslow.hands overlay", git 2.56).
+# Pass that tar as MASLOW_HANDS_ARCHIVE. Repin this hash only with a new review.
+_hands_commit=5ed4f48e562a59f8865976fb013680ba1189aed1
+_hands_archive_sha256=2a21f4d5f8f0a5c8c3d7d96fb1b4439950c80a28525a9a425ec9f362bd017831
+
+# DEVELOPMENT ONLY: MASLOW_HANDS_SRC=/home/maslow/src/maslow-os packages an
+# explicit local checkout instead, as maslow-hub does with MASLOW_HUB_SRC. Such
+# a build is not pinned or reviewed; release builds must leave MASLOW_HANDS_SRC
+# unset and use the pinned MASLOW_HANDS_ARCHIVE above. The build records which
+# mode it used in /usr/share/maslow-hands/source.json.
+if [[ -z ${MASLOW_HANDS_SRC:-} ]]; then
+  : "${MASLOW_HANDS_ARCHIVE:?Set MASLOW_HANDS_ARCHIVE to the reviewed maslow-os git archive (or MASLOW_HANDS_SRC for a development build)}"
+fi
+source=()
+sha256sums=()
+
+_runtime() {
+  if [[ -n ${MASLOW_HANDS_SRC:-} ]]; then
+    printf '%s\n' "$MASLOW_HANDS_SRC"
+  else
+    printf '%s\n' "$srcdir/maslow-os"
+  fi
+}
+
+_verify_archive() {
+  [[ -f $MASLOW_HANDS_ARCHIVE && ! -L $MASLOW_HANDS_ARCHIVE ]] || return 1
+  [[ $(sha256sum "$MASLOW_HANDS_ARCHIVE" | cut -d' ' -f1) == "$_hands_archive_sha256" ]]
+}
+
+prepare() {
+  if [[ -n ${MASLOW_HANDS_SRC:-} ]]; then
+    [[ -f $MASLOW_HANDS_SRC/hands/package.json ]] || return 1
+    return 0
+  fi
+  _verify_archive || return 1
+  rm -rf "$srcdir/maslow-os"
+  bsdtar -xf "$MASLOW_HANDS_ARCHIVE" -C "$srcdir" maslow-os/LICENSE maslow-os/hands
+}
+
+pkgver() {
+  python -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$(_runtime)/hands/package.json"
+}
+
+check() {
+  local hands
+  hands="$(_runtime)/hands"
+  # Light: the release-tree (engine imports without the dev-only files, unit
+  # shape) and overlay protocol/manifest suites, plus one import of the engine.
+  # The full suite and the offscreen QML tests stay with the source repository.
+  (
+    cd "$hands"
+    /usr/bin/node --test test/release-tree.test.mjs test/overlay-protocol.test.mjs
+    /usr/bin/node --input-type=module -e 'const m = await import(process.argv[1]); if (typeof m.createEngine !== "function") process.exit(1);' "$hands/lib/engine.mjs"
+  )
+}
+
+package() {
+  local runtime hands
+  runtime="$(_runtime)"
+  hands="$runtime/hands"
+  local library="$pkgdir/usr/lib/maslow-hands"
+  local defaults="$pkgdir/usr/share/maslow-hands/defaults"
+  local plugin="$pkgdir/usr/share/maslow/plugins/maslow.hands"
+
+  # Engine tree. lib/paths.mjs recognises a packaged install by this root, and
+  # reads policy files (apps, connectors, odoo, ...) only from its config/.
+  install -d "$library"
+  cp -a "$hands/bin" "$hands/lib" "$hands/config" "$library/"
+  install -m644 "$hands/package.json" "$library/package.json"
+  # Kiosk-only tools and development hooks never ship (hands/README.md).
+  rm -f "$library/bin/maslow-handsctl" "$library/bin/hands-uninstall" \
+    "$library/lib/providers/dev-script.mjs" "$library/lib/eval-driver.mjs"
+  if find "$library" \( -iname '*mock*' -o -iname '*eval-driver*' -o -iname 'dev-script*' -o -name bench -o -name laptop \) | grep -q .; then
+    echo 'Development-only Hands files are in the package tree' >&2
+    return 1
+  fi
+
+  # Data tables a later release may override without touching the tree
+  # (lib/paths.mjs CONFIG_OVERRIDABLE); policy files stay in the tree only.
+  install -d "$defaults"
+  install -m644 "$hands/config/prices.json" "$hands/config/groq-models.json" "$defaults/"
+
+  install -Dm644 "$hands/systemd/maslow-hands.service" "$pkgdir/usr/lib/systemd/user/maslow-hands.service"
+  # No .wants link and no preset: Hub's Hands setup enables the unit.
+
+  # Overlay. QML engines cache components by URL, so like maslow.hub the
+  # entry points carry the release version. Service.qml takes its plugin id
+  # from the name of the directory it is loaded from (Protocol.js pluginIdFor),
+  # so the versioned copy keeps a final maslow.hands component:
+  #   maslow.hands/manifest.json -> "service": "<pkgver>/maslow.hands/Service.qml"
+  local ui_dir="$pkgver/maslow.hands"
+  install -d "$plugin/$ui_dir"
+  cp -a "$hands/ui/." "$plugin/$ui_dir/"
+  python - "$hands/ui/manifest.json" "$plugin/manifest.json" "$pkgver" "$ui_dir" <<'PYMANIFEST'
+import json, sys
+manifest = json.load(open(sys.argv[1]))
+assert manifest["id"] == "maslow.hands", manifest["id"]
+manifest["version"] = sys.argv[3]
+manifest["entryPoints"] = {kind: sys.argv[4] + "/" + path for kind, path in manifest["entryPoints"].items()}
+with open(sys.argv[2], "w") as output:
+    json.dump(manifest, output, indent=2)
+    output.write("\n")
+PYMANIFEST
+
+  # Which source this build consumed: the pinned archive, or a dev checkout.
+  python - "$pkgdir/usr/share/maslow-hands/source.json" "$pkgver-$pkgrel" "$_hands_commit" "$_hands_archive_sha256" "${MASLOW_HANDS_SRC:-}" <<'PYSOURCE'
+import json, subprocess, sys
+out, version, commit, digest, dev = sys.argv[1:6]
+if dev:
+    head = subprocess.run(["git", "-C", dev, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = bool(subprocess.run(["git", "-C", dev, "status", "--porcelain", "--", "hands", "LICENSE"],
+                                capture_output=True, text=True).stdout.strip())
+    record = {"schema": 1, "package": "maslow-hands", "version": version, "mode": "development-checkout",
+              "sourceCommit": head or None, "sourceDirty": dirty, "reviewed": False}
+else:
+    record = {"schema": 1, "package": "maslow-hands", "version": version, "mode": "pinned-archive",
+              "sourceCommit": commit, "archiveSha256": digest, "reviewed": True}
+with open(out, "x") as output:
+    json.dump(record, output, sort_keys=True, indent=2)
+    output.write("\n")
+PYSOURCE
+
+  install -Dm644 "$runtime/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -m644 "$hands/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.hands"
+  install -m644 "$hands/THIRD_PARTY_NOTICES.md" "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_NOTICES.md"
+
+  # Hub's installer rejects group/world-writable files and anything outside
+  # the Hands roots; a permissive build umask must not leak into the archive.
+  chmod -R go-w "$pkgdir/usr"
+  find "$library" "$plugin" -type d -name __pycache__ -prune -exec rm -rf '{}' +
+}

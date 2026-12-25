@@ -61,6 +61,20 @@ assert_contains "$curated_patch" 'glyph: "\ue90b"' 'dock patch must use the appr
 assert_contains "$curated_patch" 'tooltip: "Maslow OS"' 'dock patch must replace the Omarchy tooltip'
 assert_contains "$curated_patch" '"id": "omadock"' 'dock patch must identify managed display branding'
 
+hands="$root/pkgbuilds/maslow-hands/PKGBUILD"
+hub="$root/pkgbuilds/maslow-hub/PKGBUILD"
+assert_contains "$hands" "arch=('any')" 'Hands must stay architecture-independent for Hub delivery'
+assert_contains "$hands" '_hands_archive_sha256=' 'Hands release builds must pin the reviewed source archive'
+assert_contains "$hands" 'MASLOW_HANDS_SRC' 'Hands must keep the explicit development checkout override'
+assert_contains "$hands" 'usr/lib/systemd/user/maslow-hands.service' 'Hands must install its user unit'
+assert_absent "$hands" 'target.wants' 'Hands must not enable its unit'
+assert_absent "$hands" 'install=' 'Hands may not carry a scriptlet (Hub delivery rejects it)'
+assert_absent "$hands" 'backup=' 'Hands may not own configuration backups (Hub delivery rejects it)'
+assert_contains "$hands" 'usr/share/maslow/plugins/maslow.hands' 'Hands overlay must install under the packaged maslow.hands id'
+assert_contains "$hub" 'check-hands-bundle.py' 'Hub must check the Hands bundle before carrying it'
+assert_contains "$hub" 'usr/share/maslow-hub/hands/packages' 'Hub must carry Hands where hands_delivery.py reads it'
+assert_contains "$hub" 'usr/lib/maslow-hub/config' 'Hub must install the Hands helper data tables'
+
 if grep -Fq 'pkgname='"'"'maslow' "$runtime" "$settings"; then
   printf 'FAIL: package names must remain compatible with Omarchy\n' >&2
   exit 1
