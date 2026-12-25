@@ -74,6 +74,9 @@ assert_contains "$hands" 'usr/share/maslow/plugins/maslow.hands' 'Hands overlay 
 assert_contains "$hub" 'check-hands-bundle.py' 'Hub must check the Hands bundle before carrying it'
 assert_contains "$hub" 'usr/share/maslow-hub/hands/packages' 'Hub must carry Hands where hands_delivery.py reads it'
 assert_contains "$hub" 'usr/lib/maslow-hub/config' 'Hub must install the Hands helper data tables'
+assert_contains "$hub" 'helper/foot-signin.ini' 'Hub must ship the Hands sign-in terminal config beside hands.py'
+assert_contains "$hands" 'devOrigin' 'Hands must drop the mock-ERP devOrigin from the packaged odoo.json'
+assert_contains "$hands" 'A mock-ERP origin is in the packaged config' 'Hands must fail a build whose config names the mock ERP'
 
 if grep -Fq 'pkgname='"'"'maslow' "$runtime" "$settings"; then
   printf 'FAIL: package names must remain compatible with Omarchy\n' >&2

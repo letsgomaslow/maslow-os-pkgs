@@ -17,11 +17,11 @@ options=('!strip' '!debug')
 
 # Release builds use the exact reviewed maslow-os git archive, pinned below:
 #   git -C maslow-os archive --format=tar --prefix=maslow-os/ \
-#     -o maslow-os-5ed4f48e5.tar 5ed4f48e562a59f8865976fb013680ba1189aed1
-# ("Add Maslow Hands engine, packaged unit and maslow.hands overlay", git 2.56).
+#     -o maslow-os-ebdef7e79.tar ebdef7e79bdb1a4b3f90ca84822d399afd1c634a
+# ("Hands: packaged browser opens about:blank, not the mock ERP origin", git 2.56).
 # Pass that tar as MASLOW_HANDS_ARCHIVE. Repin this hash only with a new review.
-_hands_commit=5ed4f48e562a59f8865976fb013680ba1189aed1
-_hands_archive_sha256=2a21f4d5f8f0a5c8c3d7d96fb1b4439950c80a28525a9a425ec9f362bd017831
+_hands_commit=ebdef7e79bdb1a4b3f90ca84822d399afd1c634a
+_hands_archive_sha256=e46491f7588ffc7f83a487b44f4878a666559e106358a81c89b16fbc3433255f
 
 # DEVELOPMENT ONLY: MASLOW_HANDS_SRC=/home/maslow/src/maslow-os packages an
 # explicit local checkout instead, as maslow-hub does with MASLOW_HUB_SRC. Such
@@ -92,6 +92,30 @@ package() {
     "$library/lib/providers/dev-script.mjs" "$library/lib/eval-driver.mjs"
   if find "$library" \( -iname '*mock*' -o -iname '*eval-driver*' -o -iname 'dev-script*' -o -name bench -o -name laptop \) | grep -q .; then
     echo 'Development-only Hands files are in the package tree' >&2
+    return 1
+  fi
+  # No mock ERP ships, so no mock-ERP origin either: config/odoo.json's devOrigin
+  # and every loopback origin in config/apps.json point at whatever happens to
+  # listen on 127.0.0.1:8765 on a laptop. (Policy files cannot be overridden by
+  # the user, so they are fixed here.) A packaged engine also opens about:blank,
+  # not the mock ERP, when a run names no page (lib/cdp/launch.mjs).
+  python - "$library/config/odoo.json" "$library/config/apps.json" <<'PYCONFIG'
+import json, sys
+from urllib.parse import urlsplit
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+odoo_path, apps_path = sys.argv[1:3]
+odoo = json.load(open(odoo_path))
+odoo.pop("devOrigin", None)
+apps = json.load(open(apps_path))
+apps = {origin: rule for origin, rule in apps.items() if urlsplit(origin).hostname not in LOOPBACK}
+assert any(rule.get("erp") is True for rule in apps.values()), "no ERP origin left in apps.json"
+for path, value in ((odoo_path, odoo), (apps_path, apps)):
+    with open(path, "w") as output:
+        json.dump(value, output, indent=2)
+        output.write("\n")
+PYCONFIG
+  if grep -rEl '127\.0\.0\.1:8765|localhost:8765|"devOrigin"' "$library/config"; then
+    echo 'A mock-ERP origin is in the packaged config' >&2
     return 1
   fi
 

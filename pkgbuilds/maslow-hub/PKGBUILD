@@ -37,10 +37,16 @@ with open(sys.argv[2], "w") as output:
     output.write("\n")
 PYMANIFEST
   install -m644 "$src"/helper/*.py "$pkgdir/usr/lib/maslow-hub/helper/"
+  # The Hands sign-in terminal's own config: hands.py sign_in() runs
+  # foot --config=<helper>/foot-signin.ini and refuses without it.
+  if [[ -f $src/helper/foot-signin.ini ]]; then
+    install -m644 "$src/helper/foot-signin.ini" "$pkgdir/usr/lib/maslow-hub/helper/foot-signin.ini"
+  fi
   # From 2.1.0 the copied Hands helper (hands.py, brains.py) reads its data
   # tables from <helper>/../config (MODEL_CATALOG_PATH, GROQ_TABLE_PATH,
-  # PRICES_PATH, connectors.json), i.e. /usr/lib/maslow-hub/config. That is
-  # also the documented layout (docs/package-layout.md), so no Hub path change.
+  # PRICES_PATH, connectors.json), i.e. /usr/lib/maslow-hub/config, the
+  # documented layout (docs/package-layout.md). Its engine tools (bin/, lib/)
+  # come from the maslow-hands package under /usr/lib/maslow-hands (engine_dir).
   if compgen -G "$src/config/*.json" >/dev/null; then
     install -d "$pkgdir/usr/lib/maslow-hub/config"
     install -m644 "$src"/config/*.json "$pkgdir/usr/lib/maslow-hub/config/"
