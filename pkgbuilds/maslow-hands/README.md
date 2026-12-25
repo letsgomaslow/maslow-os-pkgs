@@ -4,7 +4,7 @@ Packages `hands/` from `letsgomaslow/maslow-os`: the Node 26 engine, its user un
 
 ## Source
 
-- Release: pass the exact reviewed git archive as `MASLOW_HANDS_ARCHIVE`. The recipe pins commit `ebdef7e79bdb1a4b3f90ca84822d399afd1c634a` and archive SHA-256 `e46491f7588ffc7f83a487b44f4878a666559e106358a81c89b16fbc3433255f` (`git archive --format=tar --prefix=maslow-os/`, git 2.56). The pin records the archive built; repin after a real review.
+- Release: pass the exact reviewed git archive as `MASLOW_HANDS_ARCHIVE`. The recipe pins commit `c31a53a04f351f4f4884c2a5ec4d5cb165fcfae7` and archive SHA-256 `4e765d30385b3285c4f1389e6f5ea1af6ac5a0b0e97dce662335f06a1db7a2c5` (`git archive --format=tar --prefix=maslow-os/`, git 2.56). The pin records the archive built; repin after a real review.
 - Development only: `MASLOW_HANDS_SRC=/path/to/maslow-os` packages that checkout as it is, like `MASLOW_HUB_SRC`. Not pinned and not reviewed; never use it for a release.
 
 `/usr/share/maslow-hands/source.json` records which of the two a package was built from (`mode`, `sourceCommit`, `reviewed`). Hub's `release/check-hands-bundle.py` refuses to bundle any build but `mode: pinned-archive`, `reviewed: true`.
@@ -19,6 +19,6 @@ Packages `hands/` from `letsgomaslow/maslow-os`: the Node 26 engine, its user un
 
 ## Building
 
-    MASLOW_HANDS_ARCHIVE=/path/maslow-os-ebdef7e79.tar makepkg --cleanbuild --noconfirm
+    MASLOW_HANDS_ARCHIVE=/path/maslow-os-c31a53a04.tar makepkg --cleanbuild --noconfirm
 
 `check()` runs `test/release-tree.test.mjs` and `test/overlay-protocol.test.mjs` and imports the engine once. The full suite and the offscreen QML tests stay with the source repository.

@@ -1,7 +1,9 @@
 # Maintainer: Maslow AI
 pkgname=maslow-hub
-pkgver=0.1.0
-pkgrel=1
+# Keep pkgver equal to release/version.json: when pkgver() changes it, makepkg
+# resets pkgrel to 1.
+pkgver=2.1.0
+pkgrel=2
 pkgdesc='Native Maslow Hub for setup, connections and signed independent updates'
 arch=('any')
 url='https://github.com/letsgomaslow/maslow-hub'
