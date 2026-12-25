@@ -3,7 +3,9 @@ pkgname=maslow-hub
 # Keep pkgver equal to release/version.json: when pkgver() changes it, makepkg
 # resets pkgrel to 1.
 pkgver=2.1.0
-pkgrel=2
+pkgrel=3
+# 2.1.0-3 is built from maslow-hub hands-in-hub 5db170e (helper/hands.py and
+# ui/HandsPage.qml: on a desktop Open is full control) and bundles maslow-hands 0.1.0-3.
 pkgdesc='Native Maslow Hub for setup, connections and signed independent updates'
 arch=('any')
 url='https://github.com/letsgomaslow/maslow-hub'

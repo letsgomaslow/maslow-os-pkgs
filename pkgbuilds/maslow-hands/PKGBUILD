@@ -1,7 +1,7 @@
 # Maintainer: Maslow AI
 pkgname=maslow-hands
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Maslow Hands: the on-screen assistant engine and its maslow.hands overlay (Experimental)'
 arch=('any')
 url='https://github.com/letsgomaslow/maslow-os'
@@ -17,12 +17,12 @@ options=('!strip' '!debug')
 
 # Release builds use the exact reviewed maslow-os git archive, pinned below:
 #   git -C maslow-os archive --format=tar --prefix=maslow-os/ \
-#     -o maslow-os-c31a53a04.tar c31a53a04f351f4f4884c2a5ec4d5cb165fcfae7
-# ("Hands: sync (desktop browser fallback keeps a preset's limits; activity
-# code documented)", git 2.56).
+#     -o maslow-os-5d7005e97.tar 5d7005e976295764abd708c2cc68671289ad2ceb
+# ("Hands: desktop is full control (Open by default); blank start page and
+# first-launch fixes; restart on package upgrade", git 2.56).
 # Pass that tar as MASLOW_HANDS_ARCHIVE. Repin this hash only with a new review.
-_hands_commit=c31a53a04f351f4f4884c2a5ec4d5cb165fcfae7
-_hands_archive_sha256=4e765d30385b3285c4f1389e6f5ea1af6ac5a0b0e97dce662335f06a1db7a2c5
+_hands_commit=5d7005e976295764abd708c2cc68671289ad2ceb
+_hands_archive_sha256=542d08c1458ace595f92e46e3da126d7c90fef21baa7ae0ed6a871acba3b017e
 
 # DEVELOPMENT ONLY: MASLOW_HANDS_SRC=/home/maslow/src/maslow-os packages an
 # explicit local checkout instead, as maslow-hub does with MASLOW_HUB_SRC. Such
