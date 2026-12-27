@@ -20,15 +20,16 @@ options=('!strip' '!debug')
 
 # Release builds use the exact reviewed maslow-os git archive, pinned below:
 #   git -C maslow-os archive --format=tar --prefix=maslow-os/ \
-#     -o maslow-os-b34687ee2.tar b34687ee2a40f757b1272bbfa897d86778c85a05
-# ("hands/README.md: Hands Live, its defaults and the optional echo-cancel
-# drop-in", maslow-os hands-v2, git 2.56).
+#     -o maslow-os-46b25862d.tar 46b25862dac8d05a75286886a516dc4a462c6ca8
+# ("CircleCI hands job: install poppler-utils so the PDF intake test runs",
+# maslow-os hands-v2, git 2.56; the last hands/ change is 2fb50629e, "Hands
+# first run: a user who turned Hands off stays off").
 # config/pipewire/60-maslow-aec.conf ships as a file under config/ only; it is
 # documented (hands/README.md), never installed into PipeWire's config by this
 # package.
 # Pass that tar as MASLOW_HANDS_ARCHIVE. Repin this hash only with a new review.
-_hands_commit=b34687ee2a40f757b1272bbfa897d86778c85a05
-_hands_archive_sha256=9780945aabc6728b9ed41d078785273d82c48a3bf1964cedee572a6c715ce932
+_hands_commit=46b25862dac8d05a75286886a516dc4a462c6ca8
+_hands_archive_sha256=b0fe599700bbcbf348ce7c9144e94b244e36acf323e8894a0ff81778e0275e06
 
 # DEVELOPMENT ONLY: MASLOW_HANDS_SRC=/home/maslow/src/maslow-os packages an
 # explicit local checkout instead, as maslow-hub does with MASLOW_HUB_SRC. Such
