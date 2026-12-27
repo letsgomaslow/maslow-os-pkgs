@@ -20,12 +20,12 @@ options=('!strip' '!debug')
 
 # Release builds use the exact reviewed maslow-os git archive, pinned below:
 #   git -C maslow-os archive --format=tar --prefix=maslow-os/ \
-#     -o maslow-os-6aaa22454.tar 6aaa22454d722260f5f6b1d9d7878389a48750fa
+#     -o maslow-os-7bee467ea.tar 7bee467eadf9884d40eeac075d523befb1f9eef3
 # ("hands/README.md: Hands v2 tools, sandbox, catalog, fresh-install wiring,
 # overlay without IpcRegistry", maslow-os hands-v2, git 2.56).
 # Pass that tar as MASLOW_HANDS_ARCHIVE. Repin this hash only with a new review.
-_hands_commit=6aaa22454d722260f5f6b1d9d7878389a48750fa
-_hands_archive_sha256=04627dac8a0ef4e84b55d41e74c1d10ed25b09509667ff80a989739db6e09f77
+_hands_commit=7bee467eadf9884d40eeac075d523befb1f9eef3
+_hands_archive_sha256=ecb414281e2d3a345f4c41a9c6e84d07d1349446382c0f70cf3253a7a1905bea
 
 # DEVELOPMENT ONLY: MASLOW_HANDS_SRC=/home/maslow/src/maslow-os packages an
 # explicit local checkout instead, as maslow-hub does with MASLOW_HUB_SRC. Such
