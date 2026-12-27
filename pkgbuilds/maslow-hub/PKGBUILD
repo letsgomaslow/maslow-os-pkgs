@@ -3,9 +3,14 @@ pkgname=maslow-hub
 # Keep pkgver equal to release/version.json: when pkgver() changes it, makepkg
 # resets pkgrel to 1.
 pkgver=2.1.0
-pkgrel=5
-# 2.1.0-5 is built from maslow-hub hands-in-hub 1d98673 (helper/hands.py unchanged since
-# 2.1.0-4) and bundles maslow-hands 0.1.0-5 (desktop-route screenshots work).
+pkgrel=6
+# 2.1.0-6 is built from maslow-hub hands-v2 44c0265615539ddee1681a55cf9a89b9f0242acf
+# (Hands page with knowledge, preferences, onboarding and evals; config/evals-summary.json;
+# helper/hands.py runs the engine's hands-kb and hands-prefs) and bundles maslow-hands
+# 0.1.0-6, which it needs. Source archive for reference, made like the Hands pin:
+#   git -C maslow-hub archive --format=tar --prefix=maslow-hub/ 44c0265615539ddee1681a55cf9a89b9f0242acf
+#   SHA-256 0bb883298152352c88dd9fc2ab1c332a309649ca71ca0fdf08fb8dc39c6d5ff6 (git 2.56)
+# The build itself still reads MASLOW_HUB_SRC, an exact checkout of that commit.
 pkgdesc='Native Maslow Hub for setup, connections and signed independent updates'
 arch=('any')
 url='https://github.com/letsgomaslow/maslow-hub'

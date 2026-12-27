@@ -1,7 +1,7 @@
 # Maintainer: Maslow AI
 pkgname=maslow-hands
 pkgver=0.1.0
-pkgrel=5
+pkgrel=6
 pkgdesc='Maslow Hands: the on-screen assistant engine and its maslow.hands overlay (Experimental)'
 arch=('any')
 url='https://github.com/letsgomaslow/maslow-os'
@@ -9,7 +9,10 @@ license=('MIT')
 # Hub's Hands delivery (helper/hands_delivery.py) checks every depend against
 # pacman -T before installing; keep them to packages the base image can carry.
 depends=('nodejs>=26' 'quickshell' 'hyprland' 'libsecret' 'wtype' 'grim' 'python'
-         'python-gobject' 'at-spi2-core' 'iproute2' 'systemd' 'pipewire-audio' 'espeak-ng')
+         'python-gobject' 'at-spi2-core' 'iproute2' 'systemd' 'pipewire-audio' 'espeak-ng'
+         'bubblewrap')
+# bubblewrap: run_command sandboxes every desktop command in /usr/bin/bwrap and
+# refuses to run any command without it.
 optdepends=('google-chrome: browser Hands can read and drive over CDP'
             'chromium: alternative browser Hands can read and drive over CDP'
             'ydotool: pointer and key input for desktop apps where wtype and the virtual pointer cannot reach')
@@ -17,12 +20,12 @@ options=('!strip' '!debug')
 
 # Release builds use the exact reviewed maslow-os git archive, pinned below:
 #   git -C maslow-os archive --format=tar --prefix=maslow-os/ \
-#     -o maslow-os-8dd226d7d.tar 8dd226d7d52373388d1100162d42c52f707fc3b6
-# ("Hands: sync (desktop-route screenshots work; a desktop Open run naming a
-# site starts in the Hands browser)", git 2.56).
+#     -o maslow-os-6aaa22454.tar 6aaa22454d722260f5f6b1d9d7878389a48750fa
+# ("hands/README.md: Hands v2 tools, sandbox, catalog, fresh-install wiring,
+# overlay without IpcRegistry", maslow-os hands-v2, git 2.56).
 # Pass that tar as MASLOW_HANDS_ARCHIVE. Repin this hash only with a new review.
-_hands_commit=8dd226d7d52373388d1100162d42c52f707fc3b6
-_hands_archive_sha256=11dc5450c65aabce8c95cbeedd144fe2fc2ebc3ffedc362975ace8024b0bb492
+_hands_commit=6aaa22454d722260f5f6b1d9d7878389a48750fa
+_hands_archive_sha256=04627dac8a0ef4e84b55d41e74c1d10ed25b09509667ff80a989739db6e09f77
 
 # DEVELOPMENT ONLY: MASLOW_HANDS_SRC=/home/maslow/src/maslow-os packages an
 # explicit local checkout instead, as maslow-hub does with MASLOW_HUB_SRC. Such
