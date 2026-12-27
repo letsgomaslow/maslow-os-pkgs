@@ -4,7 +4,7 @@ Packages `hands/` from `letsgomaslow/maslow-os`: the Node 26 engine, its user un
 
 ## Source
 
-- Release: pass the exact reviewed git archive as `MASLOW_HANDS_ARCHIVE`. The recipe pins commit `7bee467eadf9884d40eeac075d523befb1f9eef3` and archive SHA-256 `ecb414281e2d3a345f4c41a9c6e84d07d1349446382c0f70cf3253a7a1905bea` (`git archive --format=tar --prefix=maslow-os/`, git 2.56). The pin records the archive built; repin after a real review.
+- Release: pass the exact reviewed git archive as `MASLOW_HANDS_ARCHIVE`. The recipe pins commit `b34687ee2a40f757b1272bbfa897d86778c85a05` and archive SHA-256 `9780945aabc6728b9ed41d078785273d82c48a3bf1964cedee572a6c715ce932` (`git archive --format=tar --prefix=maslow-os/`, git 2.56). The pin records the archive built; repin after a real review.
 - Development only: `MASLOW_HANDS_SRC=/path/to/maslow-os` packages that checkout as it is, like `MASLOW_HUB_SRC`. Not pinned and not reviewed; never use it for a release.
 
 `/usr/share/maslow-hands/source.json` records which of the two a package was built from (`mode`, `sourceCommit`, `reviewed`). Hub's `release/check-hands-bundle.py` refuses to bundle any build but `mode: pinned-archive`, `reviewed: true`.
@@ -16,10 +16,11 @@ Packages `hands/` from `letsgomaslow/maslow-os`: the Node 26 engine, its user un
 - `/usr/lib/systemd/user/maslow-hands.service`: no `.wants` link and no preset. Hub's setup enables it.
 - `/usr/share/maslow/plugins/maslow.hands/manifest.json` with `"service": "<pkgver>/maslow.hands/Service.qml"`. The entry point carries the version, as `maslow.hub` does, so a plugin rescan loads new QML. The versioned copy ends in a `maslow.hands` directory because `Service.qml` takes its plugin id from the name of the directory it is loaded from (`Protocol.js` `pluginIdFor`). A bare `<pkgver>/` directory would make it fall back to the kiosk id.
 - Depends on `bubblewrap`: `run_command` runs every desktop command inside `/usr/bin/bwrap` and refuses without it.
+- `/usr/lib/maslow-hands/config/pipewire/60-maslow-aec.conf`: the PipeWire echo-cancel drop-in Hands Live uses for barge-in. Shipped as a file only; nothing installs it into `~/.config/pipewire/pipewire.conf.d/` (steps in maslow-os `hands/README.md`). Without it Hands Live is half-duplex.
 - `/usr/share/licenses/maslow-hands/`: the repository `LICENSE`, `hands/LICENSE` as `LICENSE.hands` and `THIRD_PARTY_NOTICES.md`.
 
 ## Building
 
-    MASLOW_HANDS_ARCHIVE=/path/maslow-os-7bee467ea.tar makepkg --cleanbuild --noconfirm
+    MASLOW_HANDS_ARCHIVE=/path/maslow-os-b34687ee2.tar makepkg --cleanbuild --noconfirm
 
 `check()` runs `test/release-tree.test.mjs` and `test/overlay-protocol.test.mjs` and imports the engine once. The full suite and the offscreen QML tests stay with the source repository.

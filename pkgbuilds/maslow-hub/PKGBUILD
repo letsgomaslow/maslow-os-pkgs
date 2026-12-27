@@ -4,12 +4,14 @@ pkgname=maslow-hub
 # resets pkgrel to 1.
 pkgver=2.1.0
 pkgrel=6
-# 2.1.0-6 is built from maslow-hub hands-v2 44c0265615539ddee1681a55cf9a89b9f0242acf
-# (Hands page with knowledge, preferences, onboarding and evals; config/evals-summary.json;
-# helper/hands.py runs the engine's hands-kb and hands-prefs) and bundles maslow-hands
-# 0.1.0-6, which it needs. Source archive for reference, made like the Hands pin:
-#   git -C maslow-hub archive --format=tar --prefix=maslow-hub/ 44c0265615539ddee1681a55cf9a89b9f0242acf
-#   SHA-256 0bb883298152352c88dd9fc2ab1c332a309649ca71ca0fdf08fb8dc39c6d5ff6 (git 2.56)
+# 2.1.0-6 is built from maslow-hub hands-v2 00e9c369e79e67ea4b4b3c7b947d09886094876d
+# (the lean Hub, features.lean on by default; the Hands page with knowledge,
+# preferences, onboarding, evals and the Live voice card; helper/hands.py writes
+# speech.live only to an engine that knows it, else ENGINE_UPDATE_NEEDED or
+# ENGINE_RESTART_NEEDED) and bundles maslow-hands 0.1.0-6, which it needs.
+# Source archive for reference, made like the Hands pin:
+#   git -C maslow-hub archive --format=tar --prefix=maslow-hub/ 00e9c369e79e67ea4b4b3c7b947d09886094876d
+#   SHA-256 d92c7e8f58d8ff5300523611c11f203caa9753ab4757d846e075956837ac3bdb (git 2.56)
 # The build itself still reads MASLOW_HUB_SRC, an exact checkout of that commit.
 pkgdesc='Native Maslow Hub for setup, connections and signed independent updates'
 arch=('any')
