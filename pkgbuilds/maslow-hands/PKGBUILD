@@ -1,7 +1,7 @@
 # Maintainer: Maslow AI
 pkgname=maslow-hands
 pkgver=0.1.0
-pkgrel=6
+pkgrel=7
 pkgdesc='Maslow Hands: the on-screen assistant engine and its maslow.hands overlay (Experimental)'
 arch=('any')
 url='https://github.com/letsgomaslow/maslow-os'
@@ -20,16 +20,18 @@ options=('!strip' '!debug')
 
 # Release builds use the exact reviewed maslow-os git archive, pinned below:
 #   git -C maslow-os archive --format=tar --prefix=maslow-os/ \
-#     -o maslow-os-46b25862d.tar 46b25862dac8d05a75286886a516dc4a462c6ca8
-# ("CircleCI hands job: install poppler-utils so the PDF intake test runs",
-# maslow-os hands-v2, git 2.56; the last hands/ change is 2fb50629e, "Hands
-# first run: a user who turned Hands off stays off").
+#     -o maslow-os-c8784b217.tar c8784b2172980775f0cec161f1016aa0b7ae0765
+# (maslow-os main, the merge of hands-v2 in PR #32, git 2.56; the last hands/
+# change is 45b4f2745, "connect-engine test brings an empty desktop". Since the
+# 46b25862d pin: guided setup, Hands on this computer's own Claude Code
+# sign-in, orb-aware screenshots and clicks, the Guide->Do tool fix, cards that
+# name the app, and connections v1 (Maslow Connect accounts, read-only).)
 # config/pipewire/60-maslow-aec.conf ships as a file under config/ only; it is
 # documented (hands/README.md), never installed into PipeWire's config by this
 # package.
 # Pass that tar as MASLOW_HANDS_ARCHIVE. Repin this hash only with a new review.
-_hands_commit=46b25862dac8d05a75286886a516dc4a462c6ca8
-_hands_archive_sha256=b0fe599700bbcbf348ce7c9144e94b244e36acf323e8894a0ff81778e0275e06
+_hands_commit=c8784b2172980775f0cec161f1016aa0b7ae0765
+_hands_archive_sha256=c88b4dcbf98894ee6b200ce8ccdd75448811c29f63a449fb8ad79e2db85fb41e
 
 # DEVELOPMENT ONLY: MASLOW_HANDS_SRC=/home/maslow/src/maslow-os packages an
 # explicit local checkout instead, as maslow-hub does with MASLOW_HUB_SRC. Such
