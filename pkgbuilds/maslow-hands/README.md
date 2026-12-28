@@ -1,6 +1,6 @@
 # maslow-hands 0.1.0 (Experimental)
 
-Packages `hands/` from `letsgomaslow/maslow-os`: the Node 26 engine, its user unit and the `maslow.hands` overlay. Hub 2.1.0 carries the built archive as its optional Hands bundle (`/usr/share/maslow-hub/hands/`) and installs it only when the person chooses Install Hands; Hub's `helper/hands_delivery.py` decides which paths this package may own.
+Packages `hands/` from `letsgomaslow/maslow-os`: the Node 26 engine, its user unit and the `maslow.hands` overlay. Hub 2.1.0 and later carry the built archive as its optional Hands bundle (`/usr/share/maslow-hub/hands/`) and installs it only when the person chooses Install Hands; Hub's `helper/hands_delivery.py` decides which paths this package may own.
 
 ## Source
 
