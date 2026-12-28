@@ -1,7 +1,17 @@
 # Maintainer: Maslow AI
 pkgname=maslow-hub
-pkgver=0.1.0
-pkgrel=1
+# Keep pkgver equal to release/version.json: when pkgver() changes it, makepkg
+# resets pkgrel to 1.
+pkgver=2.1.0
+pkgrel=7
+# 2.1.0-7 is built from maslow-hub main a46592bd17cf6a1a6d4cc8628ff7986afb445b59
+# (the merge of hands-v2 in PR #4: the lean Hub and the Hands page as in -6, plus
+# the guided Hands setup with one-button use of this computer's Claude Code
+# sign-in, PR #6) and bundles maslow-hands 0.1.0-7, which it needs.
+# Source archive for reference, made like the Hands pin:
+#   git -C maslow-hub archive --format=tar --prefix=maslow-hub/ a46592bd17cf6a1a6d4cc8628ff7986afb445b59
+#   SHA-256 b738a97415ddd2c404cf32806e4b7b9d6b8b4bae889f6dc4ad6131de355ec55b (git 2.56)
+# The build itself still reads MASLOW_HUB_SRC, an exact checkout of that commit.
 pkgdesc='Native Maslow Hub for setup, connections and signed independent updates'
 arch=('any')
 url='https://github.com/letsgomaslow/maslow-hub'
@@ -37,6 +47,20 @@ with open(sys.argv[2], "w") as output:
     output.write("\n")
 PYMANIFEST
   install -m644 "$src"/helper/*.py "$pkgdir/usr/lib/maslow-hub/helper/"
+  # The Hands sign-in terminal's own config: hands.py sign_in() runs
+  # foot --config=<helper>/foot-signin.ini and refuses without it.
+  if [[ -f $src/helper/foot-signin.ini ]]; then
+    install -m644 "$src/helper/foot-signin.ini" "$pkgdir/usr/lib/maslow-hub/helper/foot-signin.ini"
+  fi
+  # From 2.1.0 the copied Hands helper (hands.py, brains.py) reads its data
+  # tables from <helper>/../config (MODEL_CATALOG_PATH, GROQ_TABLE_PATH,
+  # PRICES_PATH, connectors.json), i.e. /usr/lib/maslow-hub/config, the
+  # documented layout (docs/package-layout.md). Its engine tools (bin/, lib/)
+  # come from the maslow-hands package under /usr/lib/maslow-hands (engine_dir).
+  if compgen -G "$src/config/*.json" >/dev/null; then
+    install -d "$pkgdir/usr/lib/maslow-hub/config"
+    install -m644 "$src"/config/*.json "$pkgdir/usr/lib/maslow-hub/config/"
+  fi
   cp -a "$src/catalog" "$pkgdir/usr/share/maslow-hub/"
   if [[ -d $src/observability ]]; then
     cp -a "$src/observability" "$pkgdir/usr/share/maslow-hub/"
@@ -49,6 +73,15 @@ PYMANIFEST
     install -d "$pkgdir/usr/share/maslow-hub/voice/packages"
     install -m644 "$MASLOW_VOICE_BUNDLE/manifest.json" "$pkgdir/usr/share/maslow-hub/voice/manifest.json"
     install -m644 "$MASLOW_VOICE_BUNDLE/packages/"*.pkg.tar.zst "$pkgdir/usr/share/maslow-hub/voice/packages/"
+  fi
+  # The signed Hub payload may carry the reviewed optional Hands package, the
+  # same way as Voice: opaque root-owned data in /usr/share/maslow-hub/hands/
+  # (helper/hands_delivery.py BUNDLE) until the person chooses Install Hands.
+  if [[ -n ${MASLOW_HANDS_BUNDLE:-} ]]; then
+    python "$src/release/check-hands-bundle.py" "$MASLOW_HANDS_BUNDLE"
+    install -d "$pkgdir/usr/share/maslow-hub/hands/packages"
+    install -m644 "$MASLOW_HANDS_BUNDLE/manifest.json" "$pkgdir/usr/share/maslow-hub/hands/manifest.json"
+    install -m644 "$MASLOW_HANDS_BUNDLE/packages/"*.pkg.tar.zst "$pkgdir/usr/share/maslow-hub/hands/packages/"
   fi
   # Dedicated optional Free AI payload. Signature/trust and runtime recovery
   # authorization remain separate; a Hub update never installs these archives.

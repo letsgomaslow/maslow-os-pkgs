@@ -1,0 +1,44 @@
+# CircleCI mirror of .github/workflows/test.yml ("Tests").
+#
+# GitHub-hosted Actions runners are not available to the letsgomaslow org, so
+# this runs the same checks on CircleCI. It builds no packages and needs no
+# secrets. Keep it in step with test.yml.
+version: 2.1
+
+jobs:
+  # test.yml step "Validate Maslow downstream packaging" (ubuntu host: bash + grep).
+  maslow-packaging:
+    docker:
+      - image: cimg/base:2026.11-24.04
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Validate Maslow downstream packaging
+          command: ./test/maslow-packaging
+
+  # test.yml step "Run self-tests": an Arch container for vercmp, so version
+  # ordering is decided by the same comparator pacman uses on users' machines.
+  self-tests:
+    docker:
+      - image: archlinux:base-devel-20261206.0.635019
+    resource_class: small
+    steps:
+      # The Arch image has no git or ssh, which checkout needs.
+      - run:
+          name: Install git, openssh and jq
+          command: pacman -Syu --noconfirm git openssh jq
+      - checkout
+      - run:
+          name: Run self-tests
+          command: |
+            set -euo pipefail
+            ./bin/sync-upstream self-test
+            ./bin/omarchy-pkgs self-test
+            ./bin/omarchy-release self-test
+
+workflows:
+  tests:
+    jobs:
+      - maslow-packaging
+      - self-tests
