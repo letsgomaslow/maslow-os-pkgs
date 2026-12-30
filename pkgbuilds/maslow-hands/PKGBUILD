@@ -97,6 +97,9 @@ package() {
   install -d "$library"
   cp -a "$hands/bin" "$hands/lib" "$hands/config" "$library/"
   install -m644 "$hands/package.json" "$library/package.json"
+  # trace.v1 reader on PATH (hands/README.md); the engine tree stays under /usr/lib.
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/maslow-hands/bin/maslow-trace "$pkgdir/usr/bin/maslow-trace"
   # Kiosk-only tools and development hooks never ship (hands/README.md).
   rm -f "$library/bin/maslow-handsctl" "$library/bin/hands-uninstall" \
     "$library/lib/providers/dev-script.mjs" "$library/lib/eval-driver.mjs"
